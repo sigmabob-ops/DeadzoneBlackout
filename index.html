@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101713">
+  <title>DEADZONE: BLACKOUT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="boot">
+    <div class="boot-mark">DZ<span>/</span>04</div>
+    <div class="boot-title">DEADZONE <b>BLACKOUT</b></div>
+    <p>TACTICAL SIMULATION // SECTOR 04</p>
+    <button id="startBtn">DEPLOY</button>
+    <small>WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD<br>Mobile: left stick to move · drag right side to look</small>
+  </div>
+
+  <div id="hud" class="hidden">
+    <header>
+      <div class="brand">DZ<span>/</span>04 <small>BLACKOUT</small></div>
+      <div class="sector">SECTOR 04 <i></i> LIVE</div>
+    </header>
+    <div class="mission">
+      <div class="eyebrow">CURRENT OBJECTIVE</div>
+      <strong>SECURE THE DISTRICT</strong>
+      <span>Neutralise hostile units · Stay operational</span>
+    </div>
+    <div class="status">
+      <div><small>VITALS</small><b id="health">100</b><span>%</span></div>
+      <div><small>HOSTILES</small><b id="kills">0</b><span>/ 8</span></div>
+    </div>
+    <div class="crosshair"><i></i><b></b><i></i><em></em></div>
+    <div class="hitmarker" id="hitmarker">✕</div>
+    <div class="weapon">
+      <div class="weapon-name">MK18 MOD 1 <small>5.56 × 45</small></div>
+      <div class="ammo"><b id="ammo">30</b><span>/ 120</span></div>
+      <div class="reload" id="reloadText"></div>
+    </div>
+    <div id="damageFlash"></div>
+    <div id="message">HOSTILE CONTACT</div>
+    <div id="mobileControls">
+      <div id="joystick"><div id="stick"></div></div>
+      <div class="mobile-actions">
+        <button id="reloadBtn">R</button>
+        <button id="fireBtn">FIRE</button>
+      </div>
+      <div class="look-hint">DRAG TO LOOK</div>
+    </div>
+    <div id="desktopHint">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD</div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
