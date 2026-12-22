@@ -1,54 +1,365 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#101713">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#080d0a">
   <title>DEADZONE: BLACKOUT</title>
-  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="./style.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080d0a;
+      color: #edf2e9;
+      font-family: Arial, sans-serif;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse, #19291d, #080d0a 75%);
+      text-align: center;
+      padding: 25px;
+    }
+
+    #boot.hidden, #hud.hidden {
+      display: none !important;
+    }
+
+    .boot-code {
+      color: #baff57;
+      letter-spacing: 8px;
+      margin-bottom: 45px;
+    }
+
+    #boot h1 {
+      font-size: clamp(42px, 12vw, 75px);
+      line-height: .95;
+      letter-spacing: 3px;
+      margin: 0;
+      font-weight: 1000;
+    }
+
+    #boot h1 span {
+      color: #baff57;
+    }
+
+    .subtitle {
+      color: #929b91;
+      letter-spacing: 4px;
+      font-size: 11px;
+      margin: 35px 0;
+    }
+
+    #startBtn {
+      width: min(100%, 380px);
+      height: 85px;
+      background: #baff57;
+      color: #10160d;
+      border: 0;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      cursor: pointer;
+    }
+
+    .instructions {
+      color: #929b91;
+      font-size: 12px;
+      line-height: 2;
+      margin-top: 35px;
+    }
+
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .mission {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      font-size: 12px;
+      line-height: 1.8;
+      text-shadow: 0 2px 5px black;
+    }
+
+    .mission strong {
+      display: block;
+      color: #baff57;
+      font-size: 16px;
+    }
+
+    .status {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      text-align: right;
+      line-height: 2;
+      font-weight: bold;
+      text-shadow: 0 2px 5px black;
+    }
+
+    .status b {
+      color: #baff57;
+      margin-left: 8px;
+    }
+
+    .crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 27px;
+      color: white;
+      text-shadow: 0 1px 5px black;
+    }
+
+    .weapon {
+      position: absolute;
+      right: 22px;
+      bottom: 160px;
+      text-align: right;
+      text-shadow: 0 2px 5px black;
+    }
+
+    .weapon-name {
+      color: #baff57;
+      font-weight: bold;
+    }
+
+    .ammo {
+      font-size: 28px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .reload {
+      color: #baff57;
+      font-size: 12px;
+    }
+
+    #message {
+      position: absolute;
+      top: 25%;
+      width: 100%;
+      text-align: center;
+      color: #baff57;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      opacity: 0;
+      text-shadow: 0 2px 5px black;
+    }
+
+    #damageFlash {
+      position: absolute;
+      inset: 0;
+      background: #d21e18;
+      opacity: 0;
+      transition: opacity .1s;
+    }
+
+    #hitmarker {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 32px;
+      opacity: 0;
+    }
+
+    #hitmarker.show {
+      opacity: 1;
+    }
+
+    #mobileControls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #joystick {
+      pointer-events: auto;
+      position: absolute;
+      left: 25px;
+      bottom: 35px;
+      width: 115px;
+      height: 115px;
+      border: 2px solid #ffffff70;
+      border-radius: 50%;
+      background: #10181080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stick {
+      width: 48px;
+      height: 48px;
+      background: #baff57bb;
+      border: 2px solid #eaffd1;
+      border-radius: 50%;
+    }
+
+    .mobile-actions {
+      position: absolute;
+      right: 20px;
+      bottom: 35px;
+      display: flex;
+      gap: 12px;
+      align-items: end;
+      pointer-events: auto;
+    }
+
+    .mobile-actions button {
+      width: 65px;
+      height: 65px;
+      border: 1px solid #baff57;
+      border-radius: 50%;
+      background: #172019dd;
+      color: white;
+      font-weight: bold;
+      font-size: 13px;
+      touch-action: none;
+    }
+
+    .mobile-actions #fireBtn {
+      width: 82px;
+      height: 82px;
+      background: #baff57;
+      color: #10160d;
+      font-size: 16px;
+    }
+
+    .look-hint {
+      position: absolute;
+      bottom: 135px;
+      right: 25px;
+      color: white;
+      opacity: .6;
+      font-size: 10px;
+    }
+
+    #desktopHint {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-size: 11px;
+      opacity: .7;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #mobileControls {
+        display: none;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
+  <!-- START MENU -->
   <div id="boot">
-    <div class="boot-mark">DZ<span>/</span>04</div>
-    <div class="boot-title">DEADZONE <b>BLACKOUT</b></div>
-    <p>TACTICAL SIMULATION // SECTOR 04</p>
-    <button id="startBtn">DEPLOY</button>
-    <small>WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD<br>Mobile: left stick to move · drag right side to look</small>
+    <div class="boot-code">DZ / 04</div>
+
+    <h1>
+      DEADZONE<br>
+      <span>BLACKOUT</span>
+    </h1>
+
+    <div class="subtitle">
+      TACTICAL SIMULATION // SECTOR 04
+    </div>
+
+    <button id="startBtn" type="button">
+      DEPLOY
+    </button>
+
+    <div class="instructions">
+      WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD<br>
+      Mobile: left stick to move · drag right side to look
+    </div>
   </div>
 
+  <!-- GAME HUD -->
   <div id="hud" class="hidden">
-    <header>
-      <div class="brand">DZ<span>/</span>04 <small>BLACKOUT</small></div>
-      <div class="sector">SECTOR 04 <i></i> LIVE</div>
-    </header>
+
     <div class="mission">
-      <div class="eyebrow">CURRENT OBJECTIVE</div>
+      CURRENT OBJECTIVE
       <strong>SECURE THE DISTRICT</strong>
-      <span>Neutralise hostile units · Stay operational</span>
+      Neutralise hostile units
     </div>
+
     <div class="status">
-      <div><small>VITALS</small><b id="health">100</b><span>%</span></div>
-      <div><small>HOSTILES</small><b id="kills">0</b><span>/ 8</span></div>
+      VITALS <b id="health">100</b><br>
+      HOSTILES <b id="kills">0</b>
     </div>
-    <div class="crosshair"><i></i><b></b><i></i><em></em></div>
-    <div class="hitmarker" id="hitmarker">✕</div>
+
+    <div class="crosshair">+</div>
+
+    <div id="hitmarker">×</div>
+
     <div class="weapon">
-      <div class="weapon-name">MK18 MOD 1 <small>5.56 × 45</small></div>
-      <div class="ammo"><b id="ammo">30</b><span>/ 120</span></div>
+      <div class="weapon-name">MK18 MOD 1</div>
+      <div class="ammo">
+        <b id="ammo">30</b> / 120
+      </div>
       <div class="reload" id="reloadText"></div>
     </div>
+
+    <div id="message">MISSION ACTIVE</div>
     <div id="damageFlash"></div>
-    <div id="message">HOSTILE CONTACT</div>
+
+    <!-- MOBILE CONTROLS -->
     <div id="mobileControls">
-      <div id="joystick"><div id="stick"></div></div>
-      <div class="mobile-actions">
-        <button id="reloadBtn">R</button>
-        <button id="fireBtn">FIRE</button>
+
+      <div id="joystick">
+        <div id="stick"></div>
       </div>
+
+      <div class="mobile-actions">
+        <button id="reloadBtn" type="button">RELOAD</button>
+        <button id="fireBtn" type="button">FIRE</button>
+      </div>
+
       <div class="look-hint">DRAG TO LOOK</div>
     </div>
-    <div id="desktopHint">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD</div>
+
+    <div id="desktopHint">
+      WASD MOVE · MOUSE LOOK · LEFT CLICK FIRE · R RELOAD
+    </div>
+
   </div>
-  <script type="module" src="game.js"></script>
+
+  <!-- GAME JAVASCRIPT -->
+  <script type="module" src="./game.js"></script>
+
 </body>
 </html>
