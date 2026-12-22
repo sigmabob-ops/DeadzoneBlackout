@@ -5,7 +5,8 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 const loader = new GLTFLoader();
 
 loader.load(
-  'assets/soldiers/soldier.glb',
+  loader.load(
+  'infantry-soldier.glb',
 
   function (gltf) {
     const soldier = gltf.scene;
